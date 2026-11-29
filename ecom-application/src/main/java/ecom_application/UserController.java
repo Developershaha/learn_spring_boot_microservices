@@ -18,8 +18,8 @@ public class UserController {
     }
 
     @PostMapping
-    public List<User> createUser(@RequestBody User user){
-
-        return userService.addUser(user);
+    public String createUser(@RequestBody User user){
+         userService.addUser(user);
+         return "User added successfully ";
     }
 }
