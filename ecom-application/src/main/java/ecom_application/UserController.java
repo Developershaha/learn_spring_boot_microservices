@@ -26,7 +26,9 @@ public class UserController {
 
     @GetMapping("/{id}")
     public ResponseEntity<User> getuser(@PathVariable Long id) {
-        return ResponseEntity.ok(userService.fetchUser(id));
+        return userService.fetchUser(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PostMapping
@@ -37,4 +39,22 @@ public class UserController {
                 .status(HttpStatus.CREATED)
                 .body("User added successfully");
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<String> updateUser(
+            @PathVariable Long id,
+            @RequestBody User user) {
+
+        boolean updatedFlag = userService.updateUser(id, user);
+
+        if (updatedFlag) {
+            return ResponseEntity
+                    .ok("User updated successfully");
+        } else {
+            return ResponseEntity
+                    .notFound()
+                    .build();
+        }
+    }
+
 }

@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class UserService {
@@ -16,17 +17,26 @@ public class UserService {
     }
 
 
-    public User fetchUser(long id) {
-        for(User user:userList) {
-            if (user.getId().equals(id)) {
-                return user;
-            }
-        }
-        return null;
+    public Optional<User> fetchUser(long id) {
+
+        return userList.stream()
+                .filter(user -> user.getId().equals(id))
+                .findFirst();
     }
 
     public List<User> addUser(User user){
         userList.add(user);
         return userList;
+    }
+
+    public boolean updateUser(Long id,User updateUser){
+        return userList.stream()
+                .filter(user->user.getId().equals(id))
+                .findFirst()
+                .map(existingUser->{
+                    existingUser.setFirstName(updateUser.getFirstName());
+                    existingUser.setLastName(updateUser.getLastName());
+                    return true;
+                }).orElse(false);
     }
 }
