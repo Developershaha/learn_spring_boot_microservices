@@ -15,6 +15,16 @@ public class UserService {
         return userList;
     }
 
+
+    public User fetchUser(long id) {
+        for(User user:userList) {
+            if (user.getId().equals(id)) {
+                return user;
+            }
+        }
+        return null;
+    }
+
     public List<User> addUser(User user){
         userList.add(user);
         return userList;
