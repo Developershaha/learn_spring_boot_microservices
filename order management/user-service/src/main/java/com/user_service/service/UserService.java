@@ -52,14 +52,14 @@ public class UserService {
 
     // get user by id
 
-    private UserResponse getUserById(Long id) {
+    public UserResponse getUserById(Long id) {
 
         User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User not found with " + id));
         return mapToResponse(user);
     }
 
     // update user
-    private UserResponse updateUser(Long id, UserRequest userRequest) {
+    public UserResponse updateUser(Long id, UserRequest userRequest) {
         User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User not found with " + id));
         String email = normaliseEmail(userRequest.email());
         if (userRepository.existsByEmailAndIdNOt(email, id)) {
@@ -75,7 +75,7 @@ public class UserService {
 
     // delete user
 
-    private void deleteUser(Long id) {
+    public void deleteUser(Long id) {
         User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User not found with " + id));
         userRepository.delete(user);
     }
