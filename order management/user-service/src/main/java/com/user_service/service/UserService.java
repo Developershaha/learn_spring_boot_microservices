@@ -1,3 +1,4 @@
+
 package com.user_service.service;
 
 import com.user_service.dto.UserRequest;
@@ -20,15 +21,16 @@ public class UserService {
 
     private final UserRepository userRepository;
 
+    // Create user
     @Transactional
-
-    // create user
     public UserResponse createUser(UserRequest request) {
 
         String email = normaliseEmail(request.email());
 
-        if (userRepository.existsByEmails(email)) {
-            throw new DuplicateEmailException("User already exits with email " + email);
+        if (userRepository.existsByEmail(email)) {
+            throw new DuplicateEmailException(
+                    "User already exists with email " + email
+            );
         }
 
         User user = new User();
@@ -36,62 +38,88 @@ public class UserService {
         user.setEmail(email);
         user.setPhone(request.phone());
 
-        User saveUser = userRepository.save(user);
-        return mapToResponse(saveUser);
+        User savedUser = userRepository.save(user);
+
+        return mapToResponse(savedUser);
     }
 
-    ;
-
-    // get all users
+    // Get all users
     public List<UserResponse> getAllUsers() {
+
         return userRepository.findAll()
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
     }
 
-    // get user by id
-
+    // Get user by ID
     public UserResponse getUserById(Long id) {
 
-        User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User not found with " + id));
+        User user = userRepository.findById(id)
+                .orElseThrow(() ->
+                        new UserNotFoundException(
+                                "User not found with id " + id
+                        )
+                );
+
         return mapToResponse(user);
     }
 
-    // update user
+    // Update user
+    @Transactional
     public UserResponse updateUser(Long id, UserRequest userRequest) {
-        User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User not found with " + id));
+
+        User user = userRepository.findById(id)
+                .orElseThrow(() ->
+                        new UserNotFoundException(
+                                "User not found with id " + id
+                        )
+                );
+
         String email = normaliseEmail(userRequest.email());
-        if (userRepository.existsByEmailAndIdNOt(email, id)) {
-            throw new DuplicateEmailException("Email already used by another user " + email);
+
+        if (userRepository.existsByEmailAndIdNot(email, id)) {
+            throw new DuplicateEmailException(
+                    "Email already used by another user " + email
+            );
         }
-        user.setPhone(userRequest.name().trim());
+
+        user.setName(userRequest.name().trim());
         user.setEmail(email);
         user.setPhone(userRequest.phone());
-        User updateUser = userRepository.save(user);
-        return mapToResponse(updateUser);
+
+        User updatedUser = userRepository.save(user);
+
+        return mapToResponse(updatedUser);
     }
 
-
-    // delete user
-
+    // Delete user
+    @Transactional
     public void deleteUser(Long id) {
-        User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User not found with " + id));
+
+        User user = userRepository.findById(id)
+                .orElseThrow(() ->
+                        new UserNotFoundException(
+                                "User not found with id " + id
+                        )
+                );
+
         userRepository.delete(user);
     }
 
+    // Normalize email
     private String normaliseEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
     }
 
+    // Convert Entity to DTO
     private UserResponse mapToResponse(User user) {
+
         return new UserResponse(
                 user.getId(),
                 user.getName(),
                 user.getEmail(),
                 user.getPhone()
         );
-
     }
-
 }

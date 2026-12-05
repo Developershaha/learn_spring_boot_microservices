@@ -5,6 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface UserRepository extends JpaRepository<User,Long> {
 
-    boolean existsByEmails(String email);
-    boolean existsByEmailAndIdNOt(String email,Long id);
-}
+    boolean existsByEmail(String email);
+    boolean existsByEmailAndIdNot(String email, Long id);}
