@@ -30,8 +30,14 @@ import java.math.BigDecimal;
     @Column(nullable = false,length = 150)
     private String name;
 
-    @Column(length = 1000 )
+
+
+    @Column(length = 50,nullable = false )
     private String sku;// stock keeping unit
+
+    @Column(length = 1000)
+    private String description;
+
 
     @Column(nullable = false)
     private BigDecimal price;

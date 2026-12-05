@@ -1,5 +1,6 @@
 package com.product_service.dto;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 
 public record ProductResponseDto(
@@ -7,7 +8,7 @@ public record ProductResponseDto(
         String name,
         String sku,
         String description,
-        BigInteger price,
+        BigDecimal price,
         Integer stockQuantity
 ) {
 }

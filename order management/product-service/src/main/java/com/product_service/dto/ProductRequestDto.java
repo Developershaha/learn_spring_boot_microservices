@@ -2,6 +2,7 @@ package com.product_service.dto;
 
 import jakarta.validation.constraints.*;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 
 public record ProductRequestDto(
@@ -21,7 +22,7 @@ public record ProductRequestDto(
         @NotBlank(message = "price is required")
         @DecimalMin(value = "0.01", message = "price must be greater then zero")
         @Digits(integer = 10, fraction = 2, message = "Price must have up to 10 digits ")
-        BigInteger price,
+        BigDecimal price,
 
         @NotBlank(message = "stock quantity is required")
         @PositiveOrZero(message = "Stock quantity can not be negative")
