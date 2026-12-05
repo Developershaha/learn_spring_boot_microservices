@@ -19,12 +19,12 @@ public record ProductRequestDto(
         @Size(max = 1000, message = " Description can not exceed 1000 characters ")
         String description,
 
-        @NotBlank(message = "price is required")
+        @NotNull(message = "price is required")
         @DecimalMin(value = "0.01", message = "price must be greater then zero")
         @Digits(integer = 10, fraction = 2, message = "Price must have up to 10 digits ")
-        BigDecimal price,
+        Integer price,
 
-        @NotBlank(message = "stock quantity is required")
+        @NotNull(message = "stock quantity is required")
         @PositiveOrZero(message = "Stock quantity can not be negative")
         Integer stockQuantity
 ) {

@@ -40,7 +40,7 @@ import java.math.BigDecimal;
 
 
     @Column(nullable = false)
-    private BigDecimal price;
+    private Integer price;
 
     @Column(nullable = false)
     private Integer stockQuantity;

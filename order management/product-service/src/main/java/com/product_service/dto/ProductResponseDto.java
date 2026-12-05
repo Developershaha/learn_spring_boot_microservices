@@ -8,7 +8,7 @@ public record ProductResponseDto(
         String name,
         String sku,
         String description,
-        BigDecimal price,
+        Integer price,
         Integer stockQuantity
 ) {
 }
