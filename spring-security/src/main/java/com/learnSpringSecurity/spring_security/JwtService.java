@@ -34,34 +34,30 @@ public class JwtService {
     private Key getSigningKey() {
         return Keys.hmacShaKeyFor(SECRET.getBytes());
     }
-
     // 3. Verify signature and extract claims
-    public Claims extractClaims(String token) {
-
-        return Jwts.parser()
-                .verifyWith(getSigningKey())
+    public Claims varifySignatureAndExtractClaims(String token){
+        return Jwts.parserBuilder()
+                .setSigningKey(getSigningKey())
                 .build()
-                .parseSignedClaims(token)
-                .getPayload();
+                .parseClaimsJws(token)
+                .getBody();
     }
+
+
 
     // 4. Extract username
     public String extractUsername(String token) {
 
-        return extractClaims(token).getSubject();
+        return varifySignatureAndExtractClaims(token).getSubject();
     }
 
-    // 5. Validate token
-    public boolean isTokenValid(String token, String username) {
+    // get expiration
 
-        try {
-            Claims claims = extractClaims(token);
-
-            return claims.getSubject().equals(username)
-                    && claims.getExpiration().after(new Date());
-
-        } catch (Exception e) {
-            return false;
-        }
+    public Date getExpiration(String token){
+        return varifySignatureAndExtractClaims(token).getExpiration();
+    }
+    // is token expired
+    public boolean isTokenExpired(String token){
+        return getExpiration(token).before(new Date());
     }
 }

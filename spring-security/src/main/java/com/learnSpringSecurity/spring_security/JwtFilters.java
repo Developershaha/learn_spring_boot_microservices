@@ -9,15 +9,16 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.ArrayList;
 
 @Component
 @RequiredArgsConstructor
@@ -35,49 +36,24 @@ public class JwtFilters extends OncePerRequestFilter {
 
         // 1. Get Authorization header
         String authHeader = request.getHeader("Authorization");
+        String token = null;
 
-        // 2. Check Bearer token
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response);
-            return;
+        if (authHeader != null && authHeader.startsWith("Bearer")) {
+            token = authHeader.substring(7);
         }
 
-        try {
-            // 3. Extract token
-            String token = authHeader.substring(7);
 
-            // 4. Extract username
-            String username = jwtService.extractUsername(token);
+        if (token != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            Claims claims = jwtService.varifySignatureAndExtractClaims(token);
+            if (!jwtService.isTokenExpired(token)) {
+                UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken =
+                        new UsernamePasswordAuthenticationToken(claims.getSubject(), null, new ArrayList<>());
+                usernamePasswordAuthenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(usernamePasswordAuthenticationToken);
 
-            // 5. Check authentication
-            if (username != null &&
-                    SecurityContextHolder.getContext().getAuthentication() == null) {
-
-                Claims claims=jwtService.extractClaims(token);
-                // 7. Validate token
-                if (jwtService.isTokenValid(token)) {
-
-                    // 8. Create authentication object
-                    UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(
-                                    userDetails,
-                                    null,
-                                    userDetails.getAuthorities()
-                            );
-
-                    // 9. Set authentication
-                    SecurityContextHolder.getContext()
-                            .setAuthentication(authentication);
-                }
             }
-
-        } catch (Exception e) {
-
-            SecurityContextHolder.clearContext();
-
-            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            return;
         }
+
 
         // 10. Continue filter chain
         filterChain.doFilter(request, response);

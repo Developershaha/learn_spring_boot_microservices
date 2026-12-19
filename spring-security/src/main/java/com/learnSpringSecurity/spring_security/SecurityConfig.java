@@ -21,11 +21,10 @@ import java.security.PublicKey;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    @Autowired
-    private JwtFilters jwtFilters;
-
     @Bean
-    public SecurityFilterChain basicAuth(HttpSecurity http) throws Exception {
+    public SecurityFilterChain basicAuth(
+            HttpSecurity http,
+            JwtFilters jwtFilters) throws Exception {
 
         http
                 .csrf(csrf -> csrf.disable())
@@ -34,8 +33,10 @@ public class SecurityConfig {
                         .requestMatchers("/users/**").permitAll()
                         .anyRequest().authenticated()
                 )
-                .addFilterBefore(jwtFilters, UsernamePasswordAuthenticationFilter.class);
-
+                .addFilterBefore(
+                        jwtFilters,
+                        UsernamePasswordAuthenticationFilter.class
+                );
         return http.build();
     }
 

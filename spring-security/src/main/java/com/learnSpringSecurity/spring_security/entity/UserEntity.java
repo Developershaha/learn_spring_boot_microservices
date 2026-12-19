@@ -8,6 +8,36 @@ public class UserEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "username")
+    private String username;
+
+    @Column(name = "password")
+    private String password;
+
+    @Column(name = "is_active")
+    private Boolean isActive;
+
+    @Column(name = "role")
+    private String role;
+
+    public UserEntity(Long id, String username, String password, Boolean isActive,String role) {
+        this.id = id;
+        this.username = username;
+        this.password = password;
+        this.isActive = isActive;
+        this.role=role;
+    }
+
+    public UserEntity() {
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
+    }
 
     public Long getId() {
         return id;
@@ -29,15 +59,6 @@ public class UserEntity {
         this.password = password;
     }
 
-    public UserEntity(Long id, String username, String password, Boolean isActive) {
-        this.id = id;
-        this.username = username;
-        this.password = password;
-        this.isActive = isActive;
-    }
-
-    public UserEntity() {
-    }
 
     public void setActive(Boolean active) {
         isActive = active;
@@ -51,13 +72,6 @@ public class UserEntity {
         return isActive;
     }
 
-    @Column(name = "username")
-    private String username;
 
-    @Column(name = "password")
-    private String password;
-
-    @Column(name = "is_active")
-    private Boolean isActive;
 
 }
